@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fret Hunt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Fret Hunt">
+<meta name="claude:search" content="A fretboard note trainer game for 4 and 5 string bass and 6 string guitar. Name highlighted notes, find a note on a string, or hunt every position across frets 1 to 12, with natural or all notes, streaks, 60 second sprints and a progress heatmap. It looks like a dark wooden guitar neck.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#e7ece8;--ink:#14261f;--panel:#fff;--line:#b9c6bf;--accent:#0f6e62}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101c18;--ink:#e9f1ec;--panel:#1b2b25;--line:#385047;--accent:#5fd0bd}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101c18;--ink:#e9f1ec;--panel:#1b2b25;--line:#385047;--accent:#5fd0bd}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:8px}
+h1{font-size:1.7rem;margin:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.grow{flex:1}
+#ask{font-size:1.35rem;font-weight:700;min-height:3.8em;display:flex;align-items:center;justify-content:center;text-align:center;margin:4px 0}
+#stats{display:flex;justify-content:space-between;font-size:.9rem}
+#board{display:grid;grid-template-columns:18px 30px repeat(12,minmax(0,1fr))}
+.c{position:relative;height:30px;min-width:0;padding:0;border:0;border-radius:0;background:#35201a;border-right:2px solid #c9ccca;color:#fff}
+.c.open{background:#1d100d;border-right:7px solid #fff3d1}
+.c:disabled{cursor:default}
+.c.mk::after{content:"";position:absolute;left:50%;top:100%;width:13px;height:13px;border-radius:50%;background:#f3ead8;transform:translate(-50%,-50%);z-index:1;pointer-events:none}
+.c::before{content:"";position:absolute;left:0;right:-2px;top:50%;height:var(--w);margin-top:calc(var(--w)/-2);background:#d8c9a8}
+.c i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700;font-style:normal;z-index:2}
+.dot i{background:#ffc93c;color:#2a1a00}.ok i{background:#2fbf71;color:#04220f}.no i{background:#e5484d;color:#fff}
+.hd{display:grid;place-items:center;font-weight:700}
+.fn{text-align:center;font-size:.7rem;padding-top:3px}
+.fn.inlay{font-weight:700;color:var(--accent)}
+input{font:inherit;min-width:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+[hidden]{display:none!important}
+#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;position:sticky;bottom:env(safe-area-inset-bottom,0);background:var(--bg);padding:4px 0;z-index:5}
+#answers button{padding:10px 0;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Fret Hunt</h1>
+<div class="row" id="inst"></div>
+<div class="row" id="mode"></div>
+<div class="row quiz">
+<select id="level" class="grow" aria-label="Level"></select>
+<select id="str" aria-label="String"></select>
+</div>
+<div class="row quiz">
+<button id="sprint" class="grow">Start 60s sprint</button>
+<button id="map" aria-pressed="false">Progress</button>
+<button id="snd" aria-pressed="true">Sound</button>
+</div>
+<div class="row quiz"><input id="code" class="grow" placeholder="Friend’s code (blank = new)" aria-label="Friend’s duel code" autocapitalize="off" autocomplete="off"><button id="duel">Start duel</button></div>
+<div class="row rt"><select id="root" aria-label="Root note"></select><select id="scale" class="grow" aria-label="Scale or mode"></select></div>
+<div class="row sc"><select id="pos" class="grow" aria-label="Neck position"></select><button id="hear">Play it</button><button id="test" aria-pressed="false">Test me</button></div>
+<div class="row ch"><select id="chord" class="grow" aria-label="Chord type"></select><select id="inv" aria-label="Inversion"></select></div>
+<div class="row ch"><button id="prev">◀ Prev</button><button id="strum" class="grow">Play chord</button><button id="nxt">Next ▶</button></div>
+<div id="stats"></div>
+<div id="ask" aria-live="polite"></div>
+<div id="board"></div>
+<div id="answers"></div>
+</main>
+<script>
+const N=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'],NAT=[0,2,4,5,7,9,11];
+const I={bass4:['Bass',[28,33,38,43]],bass5:['5-string',[23,28,33,38,43]],guitar:['Guitar',[40,45,50,55,59,64]]};
+const L=[['All notes, including ♯ and ♭',12,0],['Natural notes only',12,1]];
+const M={name:'Name it',find:'Find it',hunt:'Hunt all',scale:'Scales',chord:'Chords'};
+let S={inst:'bass4',mode:'name',lv:{},m:{},xp:0,best:{},snd:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('frethunt')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('frethunt',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let duel=null,level=0,str=-1,q,streak=0,recent=[],timer=0,left=0,score=0,lock=false,map=false,ac,next;
+const tune=()=>I[S.inst][1],key=(s,f)=>S.inst+':'+s+':'+f,pc=(s,f)=>(tune()[s]+f)%12;
+const sname=s=>N[tune()[s]%12]+' string'+(S.inst==='guitar'&&s===5?' (high)':S.inst==='guitar'&&s===0?' (low)':'');
+function play(s,f){if(!S.snd)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;let n=tune()[s]+f;if(S.inst!=='guitar')n+=12;o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+.8)}catch(e){}}
+function pool(){const a=[];tune().forEach((_,s)=>{if(str<0||s===str)for(let f=1;f<=L[level][1];f++)if(!L[level][2]||NAT.includes(pc(s,f)))a.push([s,f])});return a}
+function pick(){const a=pool(),w=a.map(([s,f])=>q&&q.s===s&&q.f===f?0:duel?1:6-(S.m[key(s,f)]||0));let r=(duel?duel.rnd():Math.random())*w.reduce((x,y)=>x+y,0);return a[w.findIndex(v=>(r-=v)<0)]||a[0]}
+const cell=(s,f)=>$('board').querySelector(`[data-s="${s}"][data-f="${f}"]`);
+function mark(s,f,cls,text){const c=cell(s,f),mk=c.classList.contains('mk')?' mk':'';c.className='c '+(f?'':'open ')+cls+mk;c.innerHTML=cls?`<i>${text}</i>`:''}
+function build(){const n=tune().length,b=$('board');b.innerHTML='';
+const add=(cls,text)=>{const d=document.createElement('div');d.className=cls;d.textContent=text;b.append(d)};
+for(let s=n-1;s>=0;s--){const x=N[tune()[s]%12];add('hd',S.inst==='guitar'&&s===5?x.toLowerCase():x);
+for(let f=0;f<=12;f++){const c=document.createElement('button');c.className='c'+(f?'':' open');c.dataset.s=s;c.dataset.f=f;c.disabled=!f||f>L[level][1];c.style.setProperty('--w',Math.max(1,(n-s)*.8)+'px');c.setAttribute('aria-label',sname(s)+', fret '+f);c.onclick=()=>tap(s,f);b.append(c)}}
+const r=Math.floor(n/2)-1;[[3,r],[5,r],[7,r],[9,r],[12,r-1],[12,r+1]].forEach(([f,y])=>cell(n-1-y,f).classList.add('mk'));
+add('fn','');for(let f=0;f<=12;f++)add('fn'+([3,5,7,9,12].includes(f)?' inlay':''),f||'Nut')}
+function showMap(){build();pool().forEach(([s,f])=>{const v=S.m[key(s,f)]||0;mark(s,f,v>=4?'ok':v>=2?'dot':'no',N[pc(s,f)].slice(0,2))});$('ask').textContent='Green is solid, gold is getting there, red needs work';$('answers').hidden=true}
+function ask(){clearTimeout(next);const sc=S.mode==='scale',ch=S.mode==='chord';document.querySelectorAll('.quiz').forEach(e=>e.hidden=sc||ch);document.querySelectorAll('.rt').forEach(e=>e.hidden=!(sc||ch));document.querySelectorAll('.ch').forEach(e=>e.hidden=!ch);$('scale').hidden=ch;document.querySelectorAll('.sc').forEach(e=>e.hidden=!sc);if(sc||ch){map=false;return sc?showScale():showChord()}if(map)return showMap();if(duel){if(duel.i===20)return endDuel();duel.i++}build();lock=false;const [s,f]=pick();q={s,f,n:pc(s,f),got:[],miss:false};$('answers').hidden=S.mode!=='name';
+if(S.mode==='name'){mark(s,f,'dot','?');$('ask').textContent='What note is this?';play(s,f)}
+else if(S.mode==='find')$('ask').textContent=`Find ${N[q.n]} on the ${sname(s)}`;
+else{q.all=[];tune().forEach((_,x)=>{if(str<0||x===str)for(let y=1;y<=L[level][1];y++)if(pc(x,y)===q.n)q.all.push(x+','+y)});hunt()}
+stats()}
+const hunt=()=>$('ask').textContent=`Tap every ${N[q.n]} (${q.got.length} of ${q.all.length})`;
+function learn(s,f,good){const k=key(s,f);S.m[k]=Math.max(0,Math.min(5,(S.m[k]||0)+(good?1:-2)))}
+function result(good){recent.push(good);if(recent.length>20)recent.shift();
+if(good){streak++;S.xp+=10+Math.min(streak,10);if(timer)score++;if(duel)duel.score++}else streak=0;
+let up='';
+save();stats();return up}
+function finish(good,msg){lock=true;const up=result(good);$('ask').textContent=msg+up;next=setTimeout(ask,up?2200:good?600:1600)}
+function answer(n){if(lock||map)return;const good=n===q.n;learn(q.s,q.f,good);mark(q.s,q.f,good?'ok':'no',N[q.n].slice(0,2));finish(good,good?`Yes, ${N[q.n]}`:`That one is ${N[q.n]}`)}
+function tap(s,f){if(S.mode==='chord')return play(s,f);if(S.mode==='scale'){play(s,f);return scaleTap(s,f)}if(lock||map||S.mode==='name')return;play(s,f);
+if(S.mode==='find'){const good=s===q.s&&pc(s,f)===q.n&&f<=L[level][1];if(s!==q.s){$('ask').textContent=`Find ${N[q.n]} on the ${sname(q.s)} (wrong string)`;return}
+learn(q.s,q.f,good);mark(s,f,good?'ok':'no',N[pc(s,f)].slice(0,2));if(!good)mark(q.s,q.f,'ok',N[q.n].slice(0,2));finish(good,good?'Got it':`${N[q.n]} is at fret ${q.f}`)}
+else{const id=s+','+f;if(q.got.includes(id))return;if(q.all.includes(id)){q.got.push(id);learn(s,f,true);mark(s,f,'ok',N[q.n].slice(0,2));hunt();if(q.got.length===q.all.length)finish(!q.miss,'All found')}
+else{q.miss=true;streak=0;mark(s,f,'no',N[pc(s,f)].slice(0,2));stats()}}}
+function stats(){if(duel){$('stats').innerHTML=`<span>Duel: question ${duel.i} of 20</span><span>${duel.score} right</span>`;return}$('stats').innerHTML=`<span>Streak ${streak}</span><span>${S.xp} XP</span><span>${timer?`${left}s, score ${score}`:`Best sprint ${S.best[S.inst+S.mode+level]||0}`}</span>`}
+function stop(){clearInterval(timer);timer=0;$('sprint').textContent='Start 60s sprint'}
+function toggles(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const k in items){const b=document.createElement('button');b.className='grow';b.textContent=items[k];b.setAttribute('aria-pressed',k===cur);b.onclick=()=>fn(k);el.append(b)}}
+function levels(){$('level').innerHTML=L.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('');$('level').value=level}
+function reset(){duel=null;stop();q=null;streak=0;recent=[];
+toggles('inst',Object.fromEntries(Object.entries(I).map(([k,v])=>[k,v[0]])),S.inst,k=>{S.inst=k;str=-1;save();reset()});
+toggles('mode',M,S.mode,k=>{S.mode=k;save();reset()});levels();
+$('str').innerHTML='<option value="-1">All strings</option>'+tune().map((_,s)=>`<option value="${s}">${sname(s)}</option>`).join('');$('str').value=str;ask()}
+N.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>answer(i);$('answers').append(b)});
+$('level').onchange=e=>{level=+e.target.value;reset()};
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+$('duel').onclick=()=>{const t=$('code').value.trim().toLowerCase(),p=t.split('-');let inst=S.inst,lv=level,seed=1+Math.floor(Math.random()*99999),rival=null;
+if(t){if(p.length!==5||!I[p[0]]||!L[+p[1]]||p.slice(1).some(x=>!/^\d+$/.test(x))){$('ask').textContent='That code doesn’t look right';return}inst=p[0];lv=+p[1];seed=+p[2];rival={score:+p[3],secs:+p[4]}}
+S.inst=inst;level=lv;str=-1;S.mode='name';map=false;$('map').setAttribute('aria-pressed',false);reset();q=null;
+duel={seed,rival,i:0,score:0,rnd:rng(seed),t:Date.now()};ask()};
+function endDuel(){lock=true;const d=duel,secs=Math.round((Date.now()-d.t)/1000),code=[S.inst,level,d.seed,d.score,secs].join('-');let msg=`You got ${d.score}/20 in ${secs}s.`;
+if(d.rival){const diff=d.score-d.rival.score||d.rival.secs-secs;msg+=diff>0?' You win!':diff<0?' Your friend wins.':' It’s a draw.'}
+$('code').value=code;$('ask').textContent=msg+' Send your code to a friend.';duel=null;$('answers').hidden=true}
+$('str').onchange=e=>{str=+e.target.value;reset()};
+$('snd').setAttribute('aria-pressed',S.snd);
+$('snd').onclick=()=>{S.snd=!S.snd;$('snd').setAttribute('aria-pressed',S.snd);save()};
+$('map').onclick=()=>{duel=null;map=!map;$('map').setAttribute('aria-pressed',map);stop();ask()};
+$('sprint').onclick=()=>{duel=null;if(timer){stop();stats();return}map=false;$('map').setAttribute('aria-pressed',false);score=0;left=60;streak=0;$('sprint').textContent='Stop sprint';
+timer=setInterval(()=>{if(--left<=0){const k=S.inst+S.mode+level,s=score;stop();clearTimeout(next);lock=true;S.best[k]=Math.max(S.best[k]||0,s);save();$('ask').textContent=`Time! You scored ${s}. Change mode or start another sprint.`}stats()},1000);ask()};
+const SC={'Major (Ionian)':'1 2 3 4 5 6 7','Dorian':'1 2 ♭3 4 5 6 ♭7','Phrygian':'1 ♭2 ♭3 4 5 ♭6 ♭7','Lydian':'1 2 3 ♯4 5 6 7','Mixolydian':'1 2 3 4 5 6 ♭7','Natural minor (Aeolian)':'1 2 ♭3 4 5 ♭6 ♭7','Locrian':'1 ♭2 ♭3 4 ♭5 ♭6 ♭7','Harmonic minor':'1 2 ♭3 4 5 ♭6 7','Melodic minor':'1 2 ♭3 4 5 6 7','Major pentatonic':'1 2 3 5 6','Minor pentatonic':'1 ♭3 4 5 ♭7','Blues':'1 ♭3 4 ♭5 5 ♭7'};
+const P=[['Whole neck',1,12],['Frets 1 to 5',1,5],['Frets 4 to 8',4,8],['Frets 8 to 12',8,12]];
+let testing=false,step=0;
+const acc=x=>x.includes('♯')?1:x.includes('♭')?-1:0;
+function info(){const root=$('root').value,L7='CDEFGAB',li=L7.indexOf(root[0]),r=(NAT[li]+acc(root)+12)%12;
+return SC[$('scale').value].split(' ').map(d=>{const i=+d.slice(-1)-1,pc=(r+NAT[i]+acc(d)+12)%12,l=(li+i)%7,x=(pc-NAT[l]+18)%12-6;return{d,pc,semi:NAT[i]+acc(d),name:L7[l]+(x>0?'♯':'♭').repeat(Math.abs(x))}})}
+function showScale(){build();lock=false;step=0;$('answers').hidden=true;const n=info(),[,a,b]=P[+$('pos').value];
+tune().forEach((_,s)=>{for(let f=1;f<=12;f++){if(f<a||f>b){cell(s,f).disabled=true;continue}const i=n.findIndex(x=>x.pc===pc(s,f));if(i>=0&&!testing)mark(s,f,i?'ok':'dot',n[i].name)}});
+$('ask').textContent=testing?`Tap ${$('root').value} ${$('scale').value} in order, root to root`:n.map(x=>x.name).join('  ');
+$('stats').innerHTML=`<span>Degrees: ${n.map(x=>x.d).join(' ')}</span>`}
+function scaleTap(s,f){if(!testing||lock)return;const n=info(),want=n[step%n.length];
+if(pc(s,f)===want.pc){mark(s,f,step%n.length?'ok':'dot',want.name);step++;const done=step>n.length;$('ask').textContent=done?'Scale complete!':`${step} of ${n.length+1} found`;if(done){lock=true;S.xp+=30;save();next=setTimeout(showScale,2000)}}
+else{mark(s,f,'no','✗');$('ask').textContent=`Not that one. Find the ${step===n.length?'root':'degree '+want.d}`;next=setTimeout(()=>{if(cell(s,f).classList.contains('no'))mark(s,f,'','')},600)}}
+let timers=[];
+$('hear').onclick=()=>{timers.forEach(clearTimeout);const n=info(),low=tune()[0];let base=low+((n[0].pc-low%12)+12)%12;
+timers=[...n.map(x=>x.semi-n[0].semi),12].map((o,i)=>setTimeout(()=>{const m=base+o;for(let s=tune().length-1;s>=0;s--){const f=m-tune()[s];if(f>=0){play(s,f);return}}},i*400))};
+$('root').innerHTML='C C♯ D♭ D E♭ E F F♯ G♭ G G♯ A♭ A B♭ B'.split(' ').map(x=>`<option>${x}</option>`).join('');
+$('scale').innerHTML=Object.keys(SC).map(x=>`<option>${x}</option>`).join('');
+$('pos').innerHTML=P.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+['root','scale','pos'].forEach(id=>$(id).onchange=()=>{clearTimeout(next);vi=0;ask()});
+$('test').onclick=()=>{testing=!testing;$('test').setAttribute('aria-pressed',testing);clearTimeout(next);showScale()};
+const CH={'Major':'1 3 5','Minor':'1 ♭3 5','Diminished':'1 ♭3 ♭5','Augmented':'1 3 ♯5','Sus2':'1 2 5','Sus4':'1 4 5','Dominant 7':'1 3 5 ♭7','Major 7':'1 3 5 7','Minor 7':'1 ♭3 5 ♭7','Minor 7♭5':'1 ♭3 ♭5 ♭7','Diminished 7':'1 ♭3 ♭5 ♭♭7'};
+const IV=['Root position','1st inversion','2nd inversion','3rd inversion'];
+let vi=0,shape=null;
+function voicings(t,pcs,bass){const all=new Map();
+for(let w=1;w<=9;w++){const opt=t.map(o=>{const a=[-1];for(const f of [0,w,w+1,w+2,w+3])if(pcs.includes((o+f)%12))a.push(f);return a});
+const go=(v)=>{if(v.length<t.length){for(const f of opt[v.length])go([...v,f]);return}
+const used=v.map((f,s)=>f<0?-1:s).filter(s=>s>=0);if(used.length<pcs.length||used[used.length-1]-used[0]!==used.length-1)return;
+const m=used.map(s=>t[s]+v[s]);if(new Set(m.map(x=>x%12)).size<pcs.length||Math.min(...m)%12!==bass)return;
+const fr=used.filter(s=>v[s]>0);if(fr.length>4){const lo=Math.min(...fr.map(s=>v[s])),bar=fr.filter(s=>v[s]===lo);if(bar.length<2||fr.length-bar.length>3||used.some(s=>s>bar[0]&&v[s]===0))return}
+all.set(v.join(),v)};go([])}
+const L2=[...all.values()];
+return L2.filter(v=>!L2.some(u=>u!==v&&v.every((f,s)=>f<0||u[s]===f))).sort((a,b)=>pos(a)-pos(b))}
+function pos(v){const f=v.filter(x=>x>0);return f.length?Math.min(...f):0}
+function showChord(){build();lock=false;$('answers').hidden=true;
+const root=$('root').value,L7='CDEFGAB',li=L7.indexOf(root[0]),base=(NAT[li]+acc(root)+12)%12;
+const n=CH[$('chord').value].split(' ').map(d=>{const i=+d.slice(-1)-1,a=d.split('♯').length-d.split('♭').length,pc=(base+NAT[i]+a+12)%12,l=(li+i)%7,x=(pc-NAT[l]+18)%12-6;return{pc,name:L7[l]+(x>0?'♯':'♭').repeat(Math.abs(x))}});
+[...$('inv').options].forEach(o=>o.disabled=+o.value>=n.length);if(+$('inv').value>=n.length)$('inv').value=0;
+const k=+$('inv').value,list=voicings(tune(),n.map(x=>x.pc),n[k].pc);
+$('ask').textContent=`${root} ${$('chord').value}: ${n.map(x=>x.name).join(' ')}`;
+if(!list.length){shape=null;$('stats').textContent='No playable shape on this instrument';return}
+vi=(vi+list.length)%list.length;shape=list[vi];
+shape.forEach((f,s)=>{if(f<0)return mark(s,0,'no','✕');const i=n.findIndex(x=>x.pc===pc(s,f));mark(s,f,i?'ok':'dot',n[i].name)});
+$('stats').innerHTML=`<span>${IV[k]}, ${n[k].name} in the bass</span><span>Shape ${vi+1} of ${list.length}</span>`}
+$('chord').innerHTML=Object.keys(CH).map(x=>`<option>${x}</option>`).join('');
+$('inv').innerHTML=IV.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+['chord','inv'].forEach(id=>$(id).onchange=()=>{vi=0;ask()});
+$('prev').onclick=()=>{vi--;showChord()};$('nxt').onclick=()=>{vi++;showChord()};
+$('strum').onclick=()=>{if(shape)shape.forEach((f,s)=>{if(f>=0)setTimeout(()=>play(s,f),s*60)})};
+reset();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
