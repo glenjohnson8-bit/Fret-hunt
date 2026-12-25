@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:
 .grow{flex:1}
 #ask{font-size:1.35rem;font-weight:700;min-height:3.8em;display:flex;align-items:center;justify-content:center;text-align:center;margin:4px 0}
 #stats{display:flex;justify-content:space-between;font-size:.9rem}
-#board{display:grid;grid-template-columns:18px 30px repeat(12,minmax(0,1fr))}
+#board{display:grid;grid-template-columns:18px 30px minmax(0,1.000fr) minmax(0,0.944fr) minmax(0,0.891fr) minmax(0,0.841fr) minmax(0,0.794fr) minmax(0,0.749fr) minmax(0,0.707fr) minmax(0,0.667fr) minmax(0,0.630fr) minmax(0,0.595fr) minmax(0,0.561fr) minmax(0,0.530fr)}
 .c{position:relative;height:30px;min-width:0;padding:0;border:0;border-radius:0;background:#35201a;border-right:2px solid #c9ccca;color:#fff}
 .c.open{background:#1d100d;border-right:7px solid #fff3d1}
 .c:disabled{cursor:default}
@@ -38,6 +38,28 @@ input{font:inherit;min-width:0;color:var(--ink);background:var(--panel);border:1
 [hidden]{display:none!important}
 #answers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;position:sticky;bottom:env(safe-area-inset-bottom,0);background:var(--bg);padding:4px 0;z-index:5}
 #answers button{padding:10px 0;font-weight:700}
+/* skin */
+@media(max-width:480px){.c i{width:19px;height:19px;font-size:.62rem}.c.mk::after{width:11px;height:11px}}
+.c{height:38px}
+body{background:radial-gradient(circle at 0 0,rgba(255,122,61,.28),transparent 340px),radial-gradient(circle at 100% 15%,rgba(139,92,246,.28),transparent 360px),var(--bg);min-height:100vh}
+h1{font-size:2.1rem;background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,select,input{border-radius:12px;border-width:2px;font-weight:700}
+#inst button[aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#mode button:nth-child(1){border-color:#f97316}#mode button:nth-child(2){border-color:#ec4899}#mode button:nth-child(3){border-color:#0ea5e9}#mode button:nth-child(4){border-color:#10b981}#mode button:nth-child(5){border-color:#eab308}
+#mode button:nth-child(1)[aria-pressed=true]{background:#c2410c;color:#fff}#mode button:nth-child(2)[aria-pressed=true]{background:#be185d;color:#fff}#mode button:nth-child(3)[aria-pressed=true]{background:#0369a1;color:#fff}#mode button:nth-child(4)[aria-pressed=true]{background:#047857;color:#fff}#mode button:nth-child(5)[aria-pressed=true]{background:#eab308;color:#221800}
+#sprint,#duel,#test,#strum,#hear{background:linear-gradient(135deg,#c2410c,#be185d);color:#fff;border-color:transparent}
+#test[aria-pressed=true]{background:#047857}
+#ask{background:var(--panel);border-radius:14px;border-left:6px solid #ec4899;border-right:6px solid #0ea5e9;padding:4px 8px}
+#answers button{color:#fff;border:0;background:hsl(var(--h) 70% 36%);box-shadow:0 3px 0 hsl(var(--h) 70% 22%)}
+#answers button:nth-child(1){--h:0}#answers button:nth-child(2){--h:18}#answers button:nth-child(3){--h:32}#answers button:nth-child(4){--h:45}#answers button:nth-child(5){--h:80}#answers button:nth-child(6){--h:140}#answers button:nth-child(7){--h:170}#answers button:nth-child(8){--h:195}#answers button:nth-child(9){--h:220}#answers button:nth-child(10){--h:250}#answers button:nth-child(11){--h:285}#answers button:nth-child(12){--h:325}
+#board{margin:8px 0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.hd{color:var(--ink)}
+.c{border-right:0;background:linear-gradient(90deg,transparent calc(100% - 4px),#6d7175 0,#fff calc(100% - 2px),#8b9095) ,repeating-linear-gradient(177deg,rgba(0,0,0,.22) 0 2px,transparent 2px 7px,rgba(255,190,140,.07) 7px 9px,transparent 9px 13px),#4a2718}
+.c.open{border-right:0;background:linear-gradient(90deg,transparent calc(100% - 8px),#b9ad8c 0,#fffdf0 calc(100% - 5px),#d8cba6),repeating-linear-gradient(178deg,rgba(120,60,10,.18) 0 2px,transparent 2px 8px),#c98d45}
+.c::before{right:0;background:linear-gradient(#fff,#b8bec6 45%,#565c66);box-shadow:0 3px 3px rgba(0,0,0,.5)}
+.c[data-s="0"]::before,.c[data-s="1"]::before,.c[data-s="2"]::before{background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(#f8e3b0,#b98d4c 50%,#5e431f)}
+.c.mk::after{background:radial-gradient(circle at 35% 30%,#fff,#cfe8ef 40%,#e9d3ee 70%,#b9b4a6)}
+.c i{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -61,6 +83,7 @@ input{font:inherit;min-width:0;color:var(--ink);background:var(--panel);border:1
 <div class="row ch"><button id="prev">◀ Prev</button><button id="strum" class="grow">Play chord</button><button id="nxt">Next ▶</button></div>
 <div id="stats"></div>
 <div id="ask" aria-live="polite"></div>
+<div class="row" id="view"></div>
 <div id="board"></div>
 <div id="answers"></div>
 </main>
@@ -73,25 +96,25 @@ let S={inst:'bass4',mode:'name',lv:{},m:{},xp:0,best:{},snd:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('frethunt')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('frethunt',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
-let duel=null,level=0,str=-1,q,streak=0,recent=[],timer=0,left=0,score=0,lock=false,map=false,ac,next;
+let off=0,duel=null,level=0,str=-1,q,streak=0,recent=[],timer=0,left=0,score=0,lock=false,map=false,ac,next;
 const tune=()=>I[S.inst][1],key=(s,f)=>S.inst+':'+s+':'+f,pc=(s,f)=>(tune()[s]+f)%12;
 const sname=s=>N[tune()[s]%12]+' string'+(S.inst==='guitar'&&s===5?' (high)':S.inst==='guitar'&&s===0?' (low)':'');
 function play(s,f){if(!S.snd)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;let n=tune()[s]+f;if(S.inst!=='guitar')n+=12;o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+.8)}catch(e){}}
-function pool(){const a=[];tune().forEach((_,s)=>{if(str<0||s===str)for(let f=1;f<=L[level][1];f++)if(!L[level][2]||NAT.includes(pc(s,f)))a.push([s,f])});return a}
+function pool(){const a=[];tune().forEach((_,s)=>{if(str<0||s===str)for(let f=1+off;f<=12+off;f++)if(!L[level][2]||NAT.includes(pc(s,f)))a.push([s,f])});return a}
 function pick(){const a=pool(),w=a.map(([s,f])=>q&&q.s===s&&q.f===f?0:duel?1:6-(S.m[key(s,f)]||0));let r=(duel?duel.rnd():Math.random())*w.reduce((x,y)=>x+y,0);return a[w.findIndex(v=>(r-=v)<0)]||a[0]}
 const cell=(s,f)=>$('board').querySelector(`[data-s="${s}"][data-f="${f}"]`);
 function mark(s,f,cls,text){const c=cell(s,f),mk=c.classList.contains('mk')?' mk':'';c.className='c '+(f?'':'open ')+cls+mk;c.innerHTML=cls?`<i>${text}</i>`:''}
 function build(){const n=tune().length,b=$('board');b.innerHTML='';
 const add=(cls,text)=>{const d=document.createElement('div');d.className=cls;d.textContent=text;b.append(d)};
 for(let s=n-1;s>=0;s--){const x=N[tune()[s]%12];add('hd',S.inst==='guitar'&&s===5?x.toLowerCase():x);
-for(let f=0;f<=12;f++){const c=document.createElement('button');c.className='c'+(f?'':' open');c.dataset.s=s;c.dataset.f=f;c.disabled=!f||f>L[level][1];c.style.setProperty('--w',Math.max(1,(n-s)*.8)+'px');c.setAttribute('aria-label',sname(s)+', fret '+f);c.onclick=()=>tap(s,f);b.append(c)}}
-const r=Math.floor(n/2)-1;[[3,r],[5,r],[7,r],[9,r],[12,r-1],[12,r+1]].forEach(([f,y])=>cell(n-1-y,f).classList.add('mk'));
-add('fn','');for(let f=0;f<=12;f++)add('fn'+([3,5,7,9,12].includes(f)?' inlay':''),f||'Nut')}
+for(let i=0;i<=12;i++){const f=i&&i+off;const c=document.createElement('button');c.className='c'+(f?'':' open');c.dataset.s=s;c.dataset.f=f;c.disabled=!f;c.style.setProperty('--w',Math.max(1,(n-s)*.8)+'px');c.setAttribute('aria-label',sname(s)+', fret '+f);c.onclick=()=>tap(s,f);b.append(c)}}
+const r=Math.floor(n/2)-1;[[3,r],[5,r],[7,r],[9,r],[12,r-1],[12,r+1]].forEach(([f,y])=>cell(n-1-y,f+off).classList.add('mk'));
+add('fn','');for(let i=0;i<=12;i++){const f=i&&i+off;add('fn'+(f&&[0,3,5,7,9].includes(f%12)?' inlay':''),f||'Nut')}}
 function showMap(){build();pool().forEach(([s,f])=>{const v=S.m[key(s,f)]||0;mark(s,f,v>=4?'ok':v>=2?'dot':'no',N[pc(s,f)].slice(0,2))});$('ask').textContent='Green is solid, gold is getting there, red needs work';$('answers').hidden=true}
 function ask(){clearTimeout(next);const sc=S.mode==='scale',ch=S.mode==='chord';document.querySelectorAll('.quiz').forEach(e=>e.hidden=sc||ch);document.querySelectorAll('.rt').forEach(e=>e.hidden=!(sc||ch));document.querySelectorAll('.ch').forEach(e=>e.hidden=!ch);$('scale').hidden=ch;document.querySelectorAll('.sc').forEach(e=>e.hidden=!sc);if(sc||ch){map=false;return sc?showScale():showChord()}if(map)return showMap();if(duel){if(duel.i===20)return endDuel();duel.i++}build();lock=false;const [s,f]=pick();q={s,f,n:pc(s,f),got:[],miss:false};$('answers').hidden=S.mode!=='name';
 if(S.mode==='name'){mark(s,f,'dot','?');$('ask').textContent='What note is this?';play(s,f)}
 else if(S.mode==='find')$('ask').textContent=`Find ${N[q.n]} on the ${sname(s)}`;
-else{q.all=[];tune().forEach((_,x)=>{if(str<0||x===str)for(let y=1;y<=L[level][1];y++)if(pc(x,y)===q.n)q.all.push(x+','+y)});hunt()}
+else{q.all=[];tune().forEach((_,x)=>{if(str<0||x===str)for(let y=1+off;y<=12+off;y++)if(pc(x,y)===q.n)q.all.push(x+','+y)});hunt()}
 stats()}
 const hunt=()=>$('ask').textContent=`Tap every ${N[q.n]} (${q.got.length} of ${q.all.length})`;
 function learn(s,f,good){const k=key(s,f);S.m[k]=Math.max(0,Math.min(5,(S.m[k]||0)+(good?1:-2)))}
@@ -102,24 +125,26 @@ save();stats();return up}
 function finish(good,msg){lock=true;const up=result(good);$('ask').textContent=msg+up;next=setTimeout(ask,up?2200:good?600:1600)}
 function answer(n){if(lock||map)return;const good=n===q.n;learn(q.s,q.f,good);mark(q.s,q.f,good?'ok':'no',N[q.n].slice(0,2));finish(good,good?`Yes, ${N[q.n]}`:`That one is ${N[q.n]}`)}
 function tap(s,f){if(S.mode==='chord')return play(s,f);if(S.mode==='scale'){play(s,f);return scaleTap(s,f)}if(lock||map||S.mode==='name')return;play(s,f);
-if(S.mode==='find'){const good=s===q.s&&pc(s,f)===q.n&&f<=L[level][1];if(s!==q.s){$('ask').textContent=`Find ${N[q.n]} on the ${sname(q.s)} (wrong string)`;return}
+if(S.mode==='find'){const good=s===q.s&&pc(s,f)===q.n;if(s!==q.s){$('ask').textContent=`Find ${N[q.n]} on the ${sname(q.s)} (wrong string)`;return}
 learn(q.s,q.f,good);mark(s,f,good?'ok':'no',N[pc(s,f)].slice(0,2));if(!good)mark(q.s,q.f,'ok',N[q.n].slice(0,2));finish(good,good?'Got it':`${N[q.n]} is at fret ${q.f}`)}
 else{const id=s+','+f;if(q.got.includes(id))return;if(q.all.includes(id)){q.got.push(id);learn(s,f,true);mark(s,f,'ok',N[q.n].slice(0,2));hunt();if(q.got.length===q.all.length)finish(!q.miss,'All found')}
 else{q.miss=true;streak=0;mark(s,f,'no',N[pc(s,f)].slice(0,2));stats()}}}
-function stats(){if(duel){$('stats').innerHTML=`<span>Duel: question ${duel.i} of 20</span><span>${duel.score} right</span>`;return}$('stats').innerHTML=`<span>Streak ${streak}</span><span>${S.xp} XP</span><span>${timer?`${left}s, score ${score}`:`Best sprint ${S.best[S.inst+S.mode+level]||0}`}</span>`}
+function stats(){if(duel){$('stats').innerHTML=`<span>Duel: question ${duel.i} of 20</span><span>${duel.score} right</span>`;return}$('stats').innerHTML=`<span>Streak ${streak}</span><span>${S.xp} XP</span><span>${timer?`${left}s, score ${score}`:`Best sprint ${S.best[S.inst+S.mode+level+(off||'')]||0}`}</span>`}
 function stop(){clearInterval(timer);timer=0;$('sprint').textContent='Start 60s sprint'}
 function toggles(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const k in items){const b=document.createElement('button');b.className='grow';b.textContent=items[k];b.setAttribute('aria-pressed',k===cur);b.onclick=()=>fn(k);el.append(b)}}
 function levels(){$('level').innerHTML=L.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('');$('level').value=level}
 function reset(){duel=null;stop();q=null;streak=0;recent=[];
 toggles('inst',Object.fromEntries(Object.entries(I).map(([k,v])=>[k,v[0]])),S.inst,k=>{S.inst=k;str=-1;save();reset()});
 toggles('mode',M,S.mode,k=>{S.mode=k;save();reset()});levels();
+toggles('view',{0:'Frets 1–12',12:'Frets 13–24'},String(off),k=>{off=+k;reset()});
+[...$('pos').options].forEach((o,i)=>{if(i)o.textContent=`Frets ${P[i][1]+off} to ${P[i][2]+off}`});
 $('str').innerHTML='<option value="-1">All strings</option>'+tune().map((_,s)=>`<option value="${s}">${sname(s)}</option>`).join('');$('str').value=str;ask()}
 N.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>answer(i);$('answers').append(b)});
 $('level').onchange=e=>{level=+e.target.value;reset()};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 $('duel').onclick=()=>{const t=$('code').value.trim().toLowerCase(),p=t.split('-');let inst=S.inst,lv=level,seed=1+Math.floor(Math.random()*99999),rival=null;
 if(t){if(p.length!==5||!I[p[0]]||!L[+p[1]]||p.slice(1).some(x=>!/^\d+$/.test(x))){$('ask').textContent='That code doesn’t look right';return}inst=p[0];lv=+p[1];seed=+p[2];rival={score:+p[3],secs:+p[4]}}
-S.inst=inst;level=lv;str=-1;S.mode='name';map=false;$('map').setAttribute('aria-pressed',false);reset();q=null;
+S.inst=inst;level=lv;str=-1;S.mode='name';off=0;map=false;$('map').setAttribute('aria-pressed',false);reset();q=null;
 duel={seed,rival,i:0,score:0,rnd:rng(seed),t:Date.now()};ask()};
 function endDuel(){lock=true;const d=duel,secs=Math.round((Date.now()-d.t)/1000),code=[S.inst,level,d.seed,d.score,secs].join('-');let msg=`You got ${d.score}/20 in ${secs}s.`;
 if(d.rival){const diff=d.score-d.rival.score||d.rival.secs-secs;msg+=diff>0?' You win!':diff<0?' Your friend wins.':' It’s a draw.'}
@@ -129,7 +154,7 @@ $('snd').setAttribute('aria-pressed',S.snd);
 $('snd').onclick=()=>{S.snd=!S.snd;$('snd').setAttribute('aria-pressed',S.snd);save()};
 $('map').onclick=()=>{duel=null;map=!map;$('map').setAttribute('aria-pressed',map);stop();ask()};
 $('sprint').onclick=()=>{duel=null;if(timer){stop();stats();return}map=false;$('map').setAttribute('aria-pressed',false);score=0;left=60;streak=0;$('sprint').textContent='Stop sprint';
-timer=setInterval(()=>{if(--left<=0){const k=S.inst+S.mode+level,s=score;stop();clearTimeout(next);lock=true;S.best[k]=Math.max(S.best[k]||0,s);save();$('ask').textContent=`Time! You scored ${s}. Change mode or start another sprint.`}stats()},1000);ask()};
+timer=setInterval(()=>{if(--left<=0){const k=S.inst+S.mode+level+(off||''),s=score;stop();clearTimeout(next);lock=true;S.best[k]=Math.max(S.best[k]||0,s);save();$('ask').textContent=`Time! You scored ${s}. Change mode or start another sprint.`}stats()},1000);ask()};
 const SC={'Major (Ionian)':'1 2 3 4 5 6 7','Dorian':'1 2 ♭3 4 5 6 ♭7','Phrygian':'1 ♭2 ♭3 4 5 ♭6 ♭7','Lydian':'1 2 3 ♯4 5 6 7','Mixolydian':'1 2 3 4 5 6 ♭7','Natural minor (Aeolian)':'1 2 ♭3 4 5 ♭6 ♭7','Locrian':'1 ♭2 ♭3 4 ♭5 ♭6 ♭7','Harmonic minor':'1 2 ♭3 4 5 ♭6 7','Melodic minor':'1 2 ♭3 4 5 6 7','Major pentatonic':'1 2 3 5 6','Minor pentatonic':'1 ♭3 4 5 ♭7','Blues':'1 ♭3 4 ♭5 5 ♭7'};
 const P=[['Whole neck',1,12],['Frets 1 to 5',1,5],['Frets 4 to 8',4,8],['Frets 8 to 12',8,12]];
 let testing=false,step=0;
@@ -137,7 +162,7 @@ const acc=x=>x.includes('♯')?1:x.includes('♭')?-1:0;
 function info(){const root=$('root').value,L7='CDEFGAB',li=L7.indexOf(root[0]),r=(NAT[li]+acc(root)+12)%12;
 return SC[$('scale').value].split(' ').map(d=>{const i=+d.slice(-1)-1,pc=(r+NAT[i]+acc(d)+12)%12,l=(li+i)%7,x=(pc-NAT[l]+18)%12-6;return{d,pc,semi:NAT[i]+acc(d),name:L7[l]+(x>0?'♯':'♭').repeat(Math.abs(x))}})}
 function showScale(){build();lock=false;step=0;$('answers').hidden=true;const n=info(),[,a,b]=P[+$('pos').value];
-tune().forEach((_,s)=>{for(let f=1;f<=12;f++){if(f<a||f>b){cell(s,f).disabled=true;continue}const i=n.findIndex(x=>x.pc===pc(s,f));if(i>=0&&!testing)mark(s,f,i?'ok':'dot',n[i].name)}});
+tune().forEach((_,s)=>{for(let i0=1;i0<=12;i0++){const f=i0+off;if(i0<a||i0>b){cell(s,f).disabled=true;continue}const i=n.findIndex(x=>x.pc===pc(s,f));if(i>=0&&!testing)mark(s,f,i?'ok':'dot',n[i].name)}});
 $('ask').textContent=testing?`Tap ${$('root').value} ${$('scale').value} in order, root to root`:n.map(x=>x.name).join('  ');
 $('stats').innerHTML=`<span>Degrees: ${n.map(x=>x.d).join(' ')}</span>`}
 function scaleTap(s,f){if(!testing||lock)return;const n=info(),want=n[step%n.length];
@@ -168,7 +193,7 @@ function showChord(){build();lock=false;$('answers').hidden=true;
 const root=$('root').value,L7='CDEFGAB',li=L7.indexOf(root[0]),base=(NAT[li]+acc(root)+12)%12;
 const n=CH[$('chord').value].split(' ').map(d=>{const i=+d.slice(-1)-1,a=d.split('♯').length-d.split('♭').length,pc=(base+NAT[i]+a+12)%12,l=(li+i)%7,x=(pc-NAT[l]+18)%12-6;return{pc,name:L7[l]+(x>0?'♯':'♭').repeat(Math.abs(x))}});
 [...$('inv').options].forEach(o=>o.disabled=+o.value>=n.length);if(+$('inv').value>=n.length)$('inv').value=0;
-const k=+$('inv').value,list=voicings(tune(),n.map(x=>x.pc),n[k].pc);
+const k=+$('inv').value,list=voicings(tune(),n.map(x=>x.pc),n[k].pc).filter(v=>!off||!v.includes(0)).map(v=>v.map(f=>f>0?f+off:f));
 $('ask').textContent=`${root} ${$('chord').value}: ${n.map(x=>x.name).join(' ')}`;
 if(!list.length){shape=null;$('stats').textContent='No playable shape on this instrument';return}
 vi=(vi+list.length)%list.length;shape=list[vi];
