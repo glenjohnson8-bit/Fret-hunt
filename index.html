@@ -143,7 +143,7 @@ h1{font:400 1.75rem/1 Righteous,'Bricolage Grotesque',sans-serif;background:none
 </main>
 <script>
 const N=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'],NAT=[0,2,4,5,7,9,11];
-const I={bass4:['Bass',[28,33,38,43]],bass5:['5-string',[23,28,33,38,43]],guitar:['Guitar',[40,45,50,55,59,64]]};
+const I={bass4:['4-string bass',[28,33,38,43]],bass5:['5-string bass',[23,28,33,38,43]],guitar:['Guitar',[40,45,50,55,59,64]]};
 const L=[['All notes, including ♯ and ♭',12,0],['Natural notes only',12,1]];
 const M={name:'Name it',find:'Find it',hunt:'Hunt all',scale:'Scales',chord:'Chords'};
 let S={inst:'bass4',mode:'name',lv:{},m:{},xp:0,best:{},snd:true};
@@ -153,7 +153,20 @@ const $=id=>document.getElementById(id);
 let off=0,duel=null,level=0,str=-1,q,streak=0,recent=[],timer=0,left=0,score=0,lock=false,map=false,ac,next;
 const tune=()=>I[S.inst][1],key=(s,f)=>S.inst+':'+s+':'+f,pc=(s,f)=>(tune()[s]+f)%12;
 const sname=s=>N[tune()[s]%12]+' string'+(S.inst==='guitar'&&s===5?' (high)':S.inst==='guitar'&&s===0?' (low)':'');
-function play(s,f){const bd=$('board');delete bd.dataset.ring;void bd.offsetWidth;bd.dataset.ring=s;if(!S.snd)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;let n=tune()[s]+f;if(S.inst!=='guitar')n+=12;o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+.8)}catch(e){}}
+/* one plucked note: each harmonic starts by where the finger and pickup sit, and higher ones die away sooner */
+function tone(m,gtr,sr){const f0=440*2**((m-69)/12),n=Math.floor(sr*(gtr?1.6:2)),a=new Float32Array(n),B=gtr?.00006:.00012,pl=gtr?.18:.22,pk=gtr?.13:.16,cut=gtr?3200:1500,T=gtr?.75:1.15*Math.min(1,(110/f0)**.35);
+for(let k=1;k<=60;k++){const f=k*f0*Math.sqrt((1+B*k*k)/(1+B));if(f>Math.min(6000,sr*.45))break;
+const amp=Math.sin(k*Math.PI*pl)*Math.sin(k*Math.PI*pk)/k/(1+(f/cut)**2)*(gtr?1:f/(f+260)),d=Math.exp(-(1/T+f*(gtr?.0022:.0034))/sr),w=2*Math.PI*f/sr,c=2*d*Math.cos(w),e=d*d;let y1=0,y0=amp*d*Math.sin(w);a[1]+=y0;
+for(let i=2;i<n;i++){const y=c*y0-e*y1;y1=y0;y0=y;a[i]+=y}}
+let p=0,z=0;for(let i=0;i<n;i++){z+=.06*((Math.random()*2-1)-z);a[i]=Math.tanh(a[i]*(gtr?2:3))+z*.35*Math.exp(-i/sr*70);p=Math.max(p,Math.abs(a[i]))}
+const at=sr*.003,rl=sr*.15;for(let i=0;i<n;i++)a[i]*=.9/p*Math.min(1,i/at,(n-1-i)/rl);return a}
+const bufs={};let outp,voices=[],lastPluck=0;
+function pluck(s,m){ac=ac||new AudioContext();ac.resume();if(!outp){outp=ac.createDynamicsCompressor();outp.threshold.value=-10;outp.connect(ac.destination)}
+const gtr=S.inst==='guitar',id=(gtr?'g':'b')+m;if(!bufs[id]){const d=tone(m,gtr,ac.sampleRate),b=ac.createBuffer(1,d.length,ac.sampleRate);b.copyToChannel(d,0);bufs[id]=b}
+const now=Date.now(),t=ac.currentTime,strum=now-lastPluck<150;lastPluck=now;
+voices=voices.filter(v=>{if(strum&&v.s!==s)return true;v.g.gain.setTargetAtTime(0,t,.025);v.o.stop(t+.25);return false});
+const o=ac.createBufferSource(),g=ac.createGain();o.buffer=bufs[id];g.gain.value=gtr?.5:.8;o.connect(g).connect(outp);o.start();voices.push({s,g,o})}
+function play(s,f){const bd=$('board');delete bd.dataset.ring;void bd.offsetWidth;bd.dataset.ring=s;if(!S.snd)return;try{pluck(s,tune()[s]+f)}catch(e){}}
 function pool(){const a=[];tune().forEach((_,s)=>{if(str<0||s===str)for(let f=1+off;f<=12+off;f++)if(!L[level][2]||NAT.includes(pc(s,f)))a.push([s,f])});return a}
 function pick(){const a=pool(),w=a.map(([s,f])=>q&&q.s===s&&q.f===f?0:duel?1:6-(S.m[key(s,f)]||0));let r=(duel?duel.rnd():Math.random())*w.reduce((x,y)=>x+y,0);return a[w.findIndex(v=>(r-=v)<0)]||a[0]}
 const cell=(s,f)=>$('board').querySelector(`[data-s="${s}"][data-f="${f}"]`);
