@@ -60,6 +60,16 @@ button,select,input{border-radius:12px;border-width:2px;font-weight:700}
 .c[data-s="0"]::before,.c[data-s="1"]::before,.c[data-s="2"]::before{background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(#f8e3b0,#b98d4c 50%,#5e431f)}
 .c.mk::after{background:radial-gradient(circle at 35% 30%,#fff,#cfe8ef 40%,#e9d3ee 70%,#b9b4a6)}
 .c i{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.6)}
+/* feedback and credit */
+#about{margin:22px 0 10px;padding:14px;background:var(--panel);border:2px solid var(--line);border-radius:14px;text-align:center;font:16px/1.45 system-ui,sans-serif}
+#about details{background:none;border:0;padding:0;margin:0}
+#about summary,#fbgo{display:inline-block;padding:12px 18px;border-radius:12px;background:#7a2413;color:#fff;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
+#about summary::-webkit-details-marker{display:none}
+#about label{display:block;margin:14px 0 6px;text-align:left}
+#fbt{box-sizing:border-box;display:block;width:100%;min-height:15em;margin:0 0 12px;padding:10px;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;resize:vertical}
+#about p{margin:12px 0 0}
+#about .by a{display:inline-block;padding:6px 0;font-weight:700;color:var(--ink)}
+#about a:focus-visible,#about summary:focus-visible,#fbt:focus-visible{outline:3px solid #edb32e;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -86,6 +96,15 @@ button,select,input{border-radius:12px;border-width:2px;font-weight:700}
 <div class="row" id="view"></div>
 <div id="board"></div>
 <div id="answers"></div>
+<footer id="about">
+<details id="fb"><summary>Tell Glen what you think</summary>
+<label for="fbt">Fill in as much as you like. The button copies it and opens Glen’s contact page, where you can paste it into a text or email.</label>
+<textarea id="fbt"></textarea>
+<a id="fbgo" href="https://the-groove-workshop.com/#book" target="_blank" rel="noopener">Copy it and contact Glen</a>
+<p id="fbm" role="status"></p>
+</details>
+<p class="by">Made by <a href="https://the-groove-workshop.com" target="_blank" rel="noopener">The Groove Workshop</a><br>Bass guitar lessons in Christchurch, NZ</p>
+</footer>
 </main>
 <script>
 const N=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'],NAT=[0,2,4,5,7,9,11];
@@ -207,5 +226,22 @@ $('strum').onclick=()=>{if(shape)shape.forEach((f,s)=>{if(f>=0)setTimeout(()=>pl
 reset();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>
+/* feedback box: nothing is sent from here, it only copies what the player wrote */
+(function(){
+const box=document.getElementById('fb'),t=document.getElementById('fbt'),m=document.getElementById('fbm');
+box.addEventListener('toggle',()=>{
+if(!box.open||t.value)return;
+const u=navigator.userAgent,d=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows computer':/Macintosh/.test(u)?'Mac':'';
+t.value='Fret Hunt feedback\n\nWhere I got stuck:\n\n\nWould I open it again tomorrow, and why?\n\n\nAnything else:\n\n\nMy device: '+d;
+});
+document.getElementById('fbgo').addEventListener('click',()=>{
+t.focus();t.setSelectionRange(0,t.value.length);
+let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+const say=x=>m.textContent=x?'Copied. Paste it into your text or email.':'Couldn’t copy it. Select the text above and copy it yourself.';
+if(ok||!navigator.clipboard)say(ok);else navigator.clipboard.writeText(t.value).then(()=>say(true),()=>say(false));
+});
+})();
+</script>
 </body>
 </html>
