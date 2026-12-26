@@ -61,6 +61,7 @@ button,select,input{border-radius:12px;border-width:2px;font-weight:700}
 .c.mk::after{background:radial-gradient(circle at 35% 30%,#fff,#cfe8ef 40%,#e9d3ee 70%,#b9b4a6)}
 .c i{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.6)}
 /* feedback and credit */
+#about .cnt{font-size:.85rem;opacity:.85}
 #about{margin:22px 0 10px;padding:14px;background:var(--panel);border:2px solid var(--line);border-radius:14px;text-align:center;font:16px/1.45 system-ui,sans-serif}
 #about details{background:none;border:0;padding:0;margin:0}
 #about summary,#fbgo{display:inline-block;padding:12px 18px;border-radius:12px;background:#7a2413;color:#fff;font-weight:700;text-decoration:none;cursor:pointer;list-style:none}
@@ -139,6 +140,7 @@ h1{font:400 1.75rem/1 Righteous,'Bricolage Grotesque',sans-serif;background:none
 <p id="fbm" role="status"></p>
 </details>
 <p class="by">Made by <a href="https://the-groove-workshop.com" target="_blank" rel="noopener">The Groove Workshop</a><br>Bass guitar lessons in Christchurch, NZ</p>
+<p class="cnt">Visits and button taps are counted anonymously. No cookies, no names.</p>
 </footer>
 </main>
 <script>
@@ -291,5 +293,23 @@ if(ok||!navigator.clipboard)say(ok);else navigator.clipboard.writeText(t.value).
 });
 })();
 </script>
+<script>
+/* anonymous counter (GoatCounter): visits, plus each kind of tap once per visit */
+window.goatcounter={path:'/fret-hunt'};
+(function(){
+const sent={},wait=[],go=n=>{try{window.goatcounter.count({path:'fret-hunt: '+n,title:n,event:true})}catch(e){}};
+const tell=n=>{if(sent[n])return;sent[n]=1;window.goatcounter.count?go(n):wait.push(n)};
+window.countReady=()=>wait.splice(0).forEach(go);
+document.addEventListener('click',e=>{const t=e.target.closest('button,a,summary');if(!t)return;
+if(t.closest('#answers')||(t.classList.contains('c')&&(S.mode==='find'||S.mode==='hunt')))tell('answered a question');
+if(t.closest('#mode')||t.closest('#inst'))tell('chose '+t.textContent);
+if(t.id==='sprint')tell('started a sprint');
+if(t.id==='duel')tell('started a duel');
+if(t.id==='fbgo')tell('tapped contact Glen');
+if(t.closest('.by'))tell('opened The Groove Workshop');
+},true);
+})();
+</script>
+<script data-goatcounter="https://the-groove-workshop.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="countReady()"></script>
 </body>
 </html>
