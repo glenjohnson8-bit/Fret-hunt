@@ -4,7 +4,7 @@ A free game for learning the notes on the bass and guitar neck.
 
 **Play it:** https://glenjohnson8-bit.github.io/Fret-hunt/
 
-Works with 4-string bass, 5-string bass and 6-string guitar, in standard tuning, up to the 24th fret. Switch between **Frets 1–12** and **Frets 13–24** above the neck.
+Works with 4-string bass, 5-string bass and guitar, all in standard tuning, up to the 24th fret. Switch between **Frets 1–12** and **Frets 13–24** below the neck.
 
 ## Reading the neck
 
